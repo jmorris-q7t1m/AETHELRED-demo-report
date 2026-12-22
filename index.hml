@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+ <title>AETHELRED — Systemic Boundary Topology (Demo)</title>
+ <!-- Social / Link Preview Metadata for Threads, Mastodon & GitHub Pages -->
+ <meta property="og:title" content="AETHELRED — Systemic Boundary Topology (Demo Report)" />
+ <meta property="og:description" content="Interactive 3D counterparty risk topology powered by Albiona (Rough Set Theory + Leontief Matrices + SEC 10-K Filings). Synthetic demo inputs." />
+ <meta property="og:type" content="website" />
+ <meta name="twitter:card" content="summary_large_image" />
+ <style>
+ :root {
+ --banner-offset: 38px;
+ }
+ body.banner-dismissed {
+ --banner-offset: 0px;
+ }
+
+ *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+ body, html {
+ margin: 0; padding: 0; width: 100%; height: 100%;
+ overflow: hidden; background: #020617;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+ }
+
+ /* =====================================================================
+ DEMO DISCLAIMER TOP BANNER (Desktop + Mobile Safe-Area Aware)
+ ===================================================================== */
+ #demo-banner {
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 0;
+ min-height: 38px;
+ padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 6px 14px;
+ z-index: 60;
+ background: rgba(15, 23, 42, 0.96);
+ backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+ border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+ box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ color: #e2e8f0;
+ font-size: 12.5px;
+ line-height: 1.35;
+ }
+ body.banner-dismissed #demo-banner {
+ display: none !important;
+ }
+ .demo-badge {
+ background: rgba(245, 158, 11, 0.16);
+ border: 1px solid rgba(245, 158, 11, 0.55);
+ color: #fbbf24;
+ font-weight: 700;
+ font-size: 11px;
+ letter-spacing: 0.6px;
+ padding: 2px 8px;
+ border-radius: 999px;
+ white-space: nowrap;
+ flex-shrink: 0;
+ }
+ .demo-banner-text {
+ text-align: center;
+ color: #cbd5e1;
+ }
+ .demo-banner-text b {
+ color: #38bdf8;
+ }
+ #demo-banner-close {
+ background: rgba(30, 41, 59, 0.9);
+ border: 1px solid #334155;
+ color: #94a3b8;
+ border-radius: 6px;
+ padding: 3px 8px;
+ font-family: inherit;
+ font-size: 12px;
+ font-weight: bold;
+ cursor: pointer;
+ flex-shrink: 0;
+ transition: background 0.2s, color 0.2s;
+ }
+ #demo-banner-close:hover {
+ background: #334155;
+ color: #f8fafc;
+ }
+
+ /* Hide mobile-only controls on desktop by default */
+ .mobile-only { display: none; }
+
+ /* =====================================================================
+ BASE / DESKTOP LAYOUT (Original HUD + Left Collapsible Drawer)
+ ===================================================================== */
+ #sphere-viewport {
+ position: relative; width: 100%; height: 100%; overflow: hidden;
+ }
+ #sphere-stage {
+ position: relative; width: 100%; height: 100%; overflow: visible;
+ }
+
+ #sector-center {
+ position: absolute; inset: 0; width: 100%; height: 100%;
+ }
+
+ #3d-graph {
+ width: 100vw; height: 100vh;
+ }
+
+ /* LEFT COLUMN & DRAWER STYLES */
+ #left-column {
+ position: absolute;
+ top: calc(16px + var(--banner-offset));
+ left: 16px;
+ bottom: 16px;
+ width: 420px;
+ z-index: 10;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ pointer-events: none;
+ transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.2s ease;
+ }
+
+ #left-column.collapsed {
+ transform: translateX(-110%);
+ }
+
+ #drawer-toggle {
+ position: absolute;
+ top: calc(16px + var(--banner-offset));
+ left: 16px;
+ z-index: 15;
+ background: rgba(15, 23, 42, 0.94);
+ backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+ border: 1px solid #334155;
+ color: #38bdf8;
+ padding: 8px 12px;
+ border-radius: 6px;
+ cursor: pointer;
+ font-weight: bold;
+ box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+ transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.2s ease;
+ }
+ #drawer-toggle:hover {
+ background: #1e293b;
+ color: #f8fafc;
+ }
+
+ #sector-left-up, #sector-left {
+ flex: 1;
+ min-height: 0;
+ display: flex;
+ flex-direction: column;
+ }
+
+ .left-panel {
+ background: rgba(15, 23, 42, 0.94);
+ backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+ border: 1px solid #334155; border-radius: 8px; padding: 14px;
+ color: #f8fafc; font-size: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+ pointer-events: auto;
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ overflow: hidden;
+ }
+
+ /* Input Table Styles */
+ .input-tabs { display: flex; border-bottom: 1px solid #334155; margin-bottom: 10px; flex-shrink: 0; }
+ .input-tab-btn {
+ background: none; border: none; color: #64748b; padding: 6px 14px;
+ cursor: pointer; font-weight: bold; transition: color 0.2s; font-size: 14px;
+ flex: 1; text-align: center;
+ }
+ .input-tab-btn:hover { color: #cbd5e1; }
+ .input-tab-btn.active { color: #38bdf8; border-bottom: 2px solid #38bdf8; margin-bottom: -1px; }
+
+ .month-tabs-container { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+ .month-tabs {
+ display: flex; flex-direction: column; border-right: 1px solid #334155;
+ padding-right: 10px; gap: 4px;
+ }
+ .month-btn {
+ background: none; border: 1px solid transparent; color: #64748b;
+ padding: 6px 8px; cursor: pointer; text-align: left; font-size: 13px; border-radius: 4px;
+ }
+ .month-btn:hover { background: rgba(56, 189, 248, 0.1); color: #cbd5e1; }
+ .month-btn.active { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: #38bdf8; }
+
+ .input-form-area { flex: 1; padding-left: 14px; overflow-y: auto; }
+
+ .form-group { margin-bottom: 10px; }
+ .form-group label {
+ display: block; font-size: 12px; color: #94a3b8;
+ margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+ }
+ .form-group input, .form-group select {
+ width: 100%; box-sizing: border-box; padding: 6px 8px;
+ background: #0f172a; border: 1px solid #334155; color: #f8fafc;
+ border-radius: 4px; font-family: inherit; font-size: 13px;
+ }
+ .form-group input:focus, .form-group select:focus { outline: none; border-color: #38bdf8; }
+
+ .radio-group { display: flex; gap: 10px; margin-bottom: 8px; }
+ .radio-label { display: flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
+ .radio-label input { cursor: pointer; }
+
+ .add-btn {
+ width: 100%; background: #0ea5e9; color: white; border: none; padding: 8px;
+ border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px;
+ transition: background 0.2s;
+ }
+ .add-btn:hover { background: #0284c7; }
+
+ .metrics-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+
+ .file-btn-group { display: flex; gap: 8px; margin-top: 12px; flex-shrink: 0; }
+ .file-btn {
+ flex: 1; padding: 8px; border-radius: 4px; border: none;
+ font-weight: bold; cursor: pointer; transition: opacity 0.2s; color: white;
+ }
+ .file-btn:hover { opacity: 0.8; }
+ .file-btn-load { background: #10b981; }
+ .file-btn-save { background: #8b5cf6; }
+
+ /* Display Table Styles */
+ .ratio-display { font-family: monospace; font-size: 14px; }
+ .ratio-header {
+ display: flex; justify-content: space-between; align-items: center;
+ margin-bottom: 8px; border-bottom: 1px dashed #334155; padding-bottom: 8px;
+ }
+ .ratio-title { color: #94a3b8; font-weight: bold; }
+ .ratio-value { font-size: 18px; font-weight: bold; }
+
+ .ratio-bar-container {
+ width: 100%; height: 8px; background: #1e293b; border-radius: 4px;
+ overflow: hidden; margin-bottom: 12px; display: flex;
+ }
+ .ratio-bar-inc { height: 100%; background: #4ade80; transition: width 0.3s; }
+ .ratio-bar-exp { height: 100%; background: #f43f5e; transition: width 0.3s; }
+
+ .metric-eval { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+ .metric-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+ .metric-label { color: #64748b; }
+ .metric-target { color: #cbd5e1; }
+
+ @keyframes pulse-eval {
+ 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+ 70% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0); }
+ 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+ }
+ .pulse-indicator {
+ display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+ }
+ .pulse-warning { background: #f59e0b; animation: pulse-eval 2s infinite; }
+ .pulse-safe { background: #38bdf8; }
+ .pulse-danger { background: #f43f5e; }
+
+ /* RIGHT COLUMN STYLES */
+ #right-column {
+ position: absolute;
+ top: calc(16px + var(--banner-offset));
+ right: 16px;
+ bottom: 16px;
+ width: 420px;
+ z-index: 10;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ pointer-events: none;
+ transition: top 0.2s ease;
+ }
+
+ #sector-down {
+ flex: 0 0 auto;
+ display: flex;
+ flex-direction: column;
+ }
+
+ #sector-right {
+ flex: 1;
+ min-height: 0;
+ display: flex;
+ flex-direction: column;
+ }
+
+ .hud-panel {
+ background: rgba(15, 23, 42, 0.94);
+ backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+ border: 1px solid #334155; border-radius: 8px; padding: 14px;
+ color: #f8fafc; font-size: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+ pointer-events: auto;
+ }
+
+ #telemetry-panel {
+ display: flex;
+ flex-direction: column;
+ flex: 1;
+ min-height: 0;
+ }
+
+ .tab-buttons { display: flex; border-bottom: 1px solid #334155; margin-bottom: 10px; flex-shrink: 0; }
+ .tab-btn {
+ background: none; border: none; color: #64748b; padding: 6px 14px;
+ cursor: pointer; font-weight: bold; transition: color 0.2s; font-size: 15px;
+ }
+ .tab-btn:hover { color: #cbd5e1; }
+ .tab-btn.active { color: #38bdf8; border-bottom: 2px solid #38bdf8; margin-bottom: -1px; }
+ .tab-content { display: none; max-height: 420px; flex: 1; overflow-y: auto; padding-bottom: 8px; }
+ .tab-content.active { display: block; }
+
+ .table-wrap { width: 100%; overflow-x: auto; }
+ table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 4px; }
+ th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #1e293b; font-variant-numeric: tabular-nums; }
+ th { color: #94a3b8; font-weight: 600; }
+
+ /* Base / Desktop HUD Alignment Rail (Holdings at top, Overview + Legend at bottom) */
+ #bottom-hud-stack {
+ position: absolute;
+ top: calc(16px + var(--banner-offset));
+ bottom: 16px;
+ right: 452px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 8px;
+ z-index: 12;
+ pointer-events: none;
+ transition: top 0.2s ease;
+ }
+
+ #holdings-picker-wrap {
+ margin-bottom: auto;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 8px;
+ position: relative;
+ }
+
+ /* Keep the expanded chip list floating so opening it never widens the rail or shifts Overview */
+ #holdings-drawer-list {
+ display: none;
+ position: absolute;
+ top: calc(100% + 6px);
+ left: 50%;
+ transform: translateX(-50%);
+ pointer-events: auto;
+ background: rgba(15, 23, 42, 0.95);
+ backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+ border: 1px solid #334155;
+ border-radius: 10px;
+ padding: 6px;
+ gap: 6px;
+ flex-wrap: wrap;
+ justify-content: center;
+ width: max-content;
+ max-width: min(420px, 90vw);
+ box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+ }
+
+ #holdings-drawer-btn {
+ pointer-events: auto;
+ background: rgba(15, 23, 42, 0.9);
+ backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ color: #38bdf8; border: 1px solid #334155;
+ padding: 7px 14px; border-radius: 6px;
+ font-family: inherit; font-size: 13px; font-weight: bold;
+ cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+ transition: background 0.2s, color 0.2s;
+ }
+ #holdings-drawer-btn:hover { background: #1e293b; color: #f8fafc; }
+
+ #reset-view-btn {
+ pointer-events: auto;
+ background: rgba(15, 23, 42, 0.9);
+ backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ color: #38bdf8; border: 1px solid #334155;
+ padding: 7px 14px; border-radius: 6px;
+ font-family: inherit; font-size: 13px; font-weight: bold;
+ cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+ transition: background 0.2s, color 0.2s;
+ }
+ #reset-view-btn:hover { background: #1e293b; color: #f8fafc; }
+
+ #legend {
+ background: rgba(15, 23, 42, 0.85);
+ backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ padding: 8px 14px; border-radius: 6px; font-size: 14px;
+ color: #94a3b8; border: 1px solid #1e293b;
+ }
+
+ /* =====================================================================
+ MOBILE SPHERE MODE OVERRIDES ("Inside a Sphere" 2D Spatial Stage)
+ Matches JS MOBILE_MEDIA_QUERY verbatim
+ ===================================================================== */
+ @media (max-width: 768px), (max-height: 520px) and (pointer: coarse) {
+ :root {
+ --banner-offset: 52px;
+ }
+ body, html {
+ overscroll-behavior: none;
+ user-select: none; -webkit-user-select: none;
+ }
+ #demo-banner {
+ font-size: 11px;
+ padding: calc(5px + env(safe-area-inset-top, 0px)) 10px 5px 10px;
+ gap: 6px;
+ justify-content: space-between;
+ }
+ .demo-banner-text {
+ text-align: left;
+ }
+ #bottom-hud-stack {
+ top: calc(46px + env(safe-area-inset-top) + var(--banner-offset));
+ bottom: calc(14px + env(safe-area-inset-bottom));
+ left: 50%;
+ right: auto;
+ transform: translateX(-50%);
+ }
+ #holdings-drawer-btn {
+ padding: 6px 14px;
+ border-radius: 999px;
+ font-size: 11.5px;
+ }
+ #reset-view-btn { padding: 6px 14px; border-radius: 999px; font-size: 11.5px; }
+ #legend { padding: 7px 12px; border-radius: 999px; font-size: 11.5px; color: #cbd5e1; white-space: nowrap; }
+
+ .desktop-only { display: none !important; }
+ .scene-nav-info { display: none !important; }
+
+ #center-top-hud.mobile-only { display: block; }
+ .edge-arrow.mobile-only { display: flex; }
+ .sphere-vignette.mobile-only { display: block; }
+ .mobile-sector-header.mobile-only { display: flex; }
+ .gesture-hint.mobile-only { display: block; }
+
+ #sphere-viewport {
+ position: fixed; inset: 0;
+ width: 100%; height: 100%;
+ overflow: hidden;
+ background: radial-gradient(circle at 50% 50%, #09122c 0%, #020617 75%);
+ touch-action: none;
+ }
+
+ #sphere-stage {
+ position: absolute; inset: 0;
+ width: 100%; height: 100%;
+ overflow: visible;
+ will-change: transform;
+ transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+ }
+
+ /* Dissolve desktop column wrappers so sectors position relative to #sphere-stage */
+ #left-column, #left-column.collapsed, #right-column {
+ position: static !important;
+ inset: auto !important;
+ width: auto !important;
+ height: auto !important;
+ transform: none !important;
+ transition: none !important;
+ display: contents !important;
+ pointer-events: auto !important;
+ }
+
+ .sphere-sector {
+ position: absolute !important;
+ width: 100% !important;
+ height: 100% !important;
+ overflow: hidden;
+ display: flex;
+ flex-direction: column;
+ }
+
+ /* Spatial Coordinates Inside the Sphere */
+ #sector-center { left: 0%; top: 0%; padding: 0; }
+ #sector-down { left: 0%; top: 100%; }
+ #sector-right { left: 100%; top: 0%; }
+ #sector-left { left: -100%; top: 0%; }
+ #sector-left-up { left: -100%; top: -100%; }
+
+ #sector-down, #sector-right, #sector-left, #sector-left-up {
+ padding: calc(12px + env(safe-area-inset-top) + var(--banner-offset)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+ }
+
+ #3d-graph { width: 100%; height: 100%; }
+
+ .sphere-vignette {
+ position: absolute; inset: 0; pointer-events: none; z-index: 3;
+ box-shadow: inset 0 0 70px rgba(2, 6, 23, 0.85);
+ }
+
+ .edge-arrow {
+ position: absolute; top: 50%; transform: translateY(-50%);
+ z-index: 12;
+ background: rgba(15, 23, 42, 0.82);
+ backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ border: 1px solid #334155;
+ color: #38bdf8;
+ padding: 12px 8px;
+ border-radius: 10px;
+ cursor: pointer;
+ flex-direction: column; align-items: center; gap: 4px;
+ font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+ box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+ }
+ .edge-arrow:active { background: #1e293b; color: #f8fafc; }
+ .edge-arrow .glyph { font-size: 18px; line-height: 1; }
+ #arrow-to-left { left: max(8px, env(safe-area-inset-left)); }
+ #arrow-to-right { right: max(8px, env(safe-area-inset-right)); }
+
+ #center-top-hud {
+ position: absolute;
+ top: calc(10px + env(safe-area-inset-top) + var(--banner-offset));
+ left: 50%; transform: translateX(-50%);
+ z-index: 12;
+ background: rgba(15, 23, 42, 0.78);
+ backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ border: 1px solid rgba(51, 65, 85, 0.8);
+ border-radius: 999px;
+ padding: 6px 14px;
+ font-size: 11.5px; color: #94a3b8; white-space: nowrap;
+ }
+
+ .left-panel, .hud-panel {
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ min-height: 0;
+ overflow: hidden;
+ border-radius: 12px;
+ background: rgba(15, 23, 42, 0.95);
+ }
+
+ .mobile-sector-header {
+ justify-content: space-between; align-items: center;
+ gap: 8px; padding-bottom: 10px; margin-bottom: 10px;
+ border-bottom: 1px solid #334155;
+ flex-shrink: 0;
+ }
+ .sector-title {
+ color: #94a3b8; font-size: 13px; font-weight: 700;
+ letter-spacing: 0.6px; text-transform: uppercase;
+ }
+ .nav-btn-group { display: flex; gap: 6px; align-items: center; }
+ .nav-pill {
+ background: #1e293b; border: 1px solid #334155; color: #38bdf8;
+ padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+ cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+ }
+ .nav-pill:active { background: #334155; color: #f8fafc; }
+ .nav-pill.close-pill { color: #cbd5e1; }
+
+ .gesture-hint {
+ font-size: 11px; color: #64748b; text-align: center;
+ padding: 0 0 8px; flex-shrink: 0;
+ }
+
+ .scroll-body, .tab-content, .input-form-area, .metrics-scroll {
+ -webkit-overflow-scrolling: touch;
+ touch-action: pan-y;
+ user-select: text; -webkit-user-select: text;
+ }
+
+ #inspector-body {
+ flex: 1; overflow-y: auto;
+ font-size: 14.5px; line-height: 1.55;
+ }
+
+ .tab-btn { flex: 1; text-align: center; font-size: 14px; padding: 8px 10px; }
+ .tab-content { max-height: none; flex: 1; }
+ table { font-size: 12.5px; }
+ th, td { padding: 5px 4px; }
+ th { white-space: nowrap; }
+
+ /* Horizontal month row on mobile Ledger Input */
+ .month-tabs-container { flex-direction: column; }
+ .month-tabs {
+ flex-direction: row; border-right: none;
+ padding-right: 0; gap: 6px; margin-bottom: 12px; flex-shrink: 0;
+ }
+ .month-btn {
+ flex: 1; text-align: center; font-weight: 700; padding: 8px 6px;
+ background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 6px;
+ }
+ .input-form-area { padding-left: 0; }
+
+ /* 16px prevents mobile browser auto-zoom on input focus */
+ .form-group input, .form-group select {
+ padding: 9px 10px; font-size: 16px; border-radius: 6px;
+ }
+ .radio-group { gap: 16px; margin-bottom: 10px; }
+ .radio-label { font-size: 14px; gap: 6px; }
+ .add-btn { padding: 11px; font-size: 14px; border-radius: 8px; }
+ .file-btn { padding: 11px 8px; font-size: 13px; border-radius: 8px; }
+ #entry_log { max-height: none !important; }
+ }
+ </style>
+ <script src="https://unpkg.com/3d-force-graph@1.73.3/dist/3d-force-graph.min.js"></script>
+</head>
+<body>
+
+ <!-- Dismissible Demo Artifact Notice Banner -->
+ <div id="demo-banner" role="region" aria-label="Demo Data Notice">
+ <span class="demo-badge">『AETHELRED』DEMO</span>
+ <span class="demo-banner-text">
+ Synthetic portfolio &amp; liquidity inputs &bull; Real <b>SEC 10-K</b> counterparty topology &amp; <b>Albiona</b> compute (Rough Set + Leontief) &bull; Not investment or tax advice (46% top-bracket reserve requires CPA review)
+ </span>
+ <button id="demo-banner-close" type="button" onclick="dismissDemoBanner()" aria-label="Dismiss demo notice" title="Dismiss banner">✕</button>
+ </div>
+
+ <input type="file" id="mobile-ledger-file-input" accept=".json,application/json" style="display:none" onchange="handleMobileFileImport(event)" />
+
+ <!-- Desktop Drawer Toggle Button -->
+ <button id="drawer-toggle" class="desktop-only" onclick="toggleDrawer()">☰ Open Ledger</button>
+
+ <div id="sphere-viewport">
+ <div id="sphere-stage">
+
+ <!-- 1. CENTER: Main 3D Boundary Region -->
+ <section id="sector-center" class="sphere-sector">
+ <div id="center-top-hud" class="mobile-only" onclick="if(hasInspectedNode) navigateTo('down')">Tap node: HUD ↓ &nbsp;•&nbsp; Swipe ◀ / ▶</div>
+
+ <button id="arrow-to-left" class="edge-arrow mobile-only" onclick="navigateTo('left')" aria-label="Open Ledger Metrics">
+ <span class="glyph">‹</span>
+ <span>LEDGER</span>
+ </button>
+
+ <button id="arrow-to-right" class="edge-arrow mobile-only" onclick="navigateTo('right')" aria-label="Open PMI and CMI">
+ <span class="glyph">›</span>
+ <span>PMI/CMI</span>
+ </button>
+
+ <div id="bottom-hud-stack">
+ <div id="holdings-picker-wrap">
+ <button id="holdings-drawer-btn" type="button" onclick="toggleHoldingsDrawer()">☯ Holdings ▾</button>
+ <div id="holdings-drawer-list"></div>
+ </div>
+
+ <button id="reset-view-btn" onclick="resetCameraOverview()">⟲ Overview</button>
+ <div id="legend">
+ <span style="display:inline-block; width:8px; height:8px; background:#38bdf8; border-radius:50%; margin-right:4px;"></span> Holding
+ <span style="display:inline-block; width:8px; height:8px; background:#f59e0b; border-radius:50%; margin-left:10px; margin-right:4px;"></span> Stressed Holding
+ <span style="display:inline-block; width:8px; height:8px; background:#f43f5e; border-radius:50%; margin-left:10px; margin-right:4px;"></span> Dependency
+ </div>
+ </div>
+
+ <div class="sphere-vignette mobile-only"></div>
+ <div id="3d-graph"></div>
+ </section>
+
+ <!-- LEFT COLUMN (Desktop Drawer / Mobile Left & Left-Up Sectors) -->
+ <div id="left-column" class="collapsed">
+
+ <!-- Desktop Top-Left / Mobile LEFT-UP (-1, -1): Ledger Input (Quarters & Months) -->
+ <section id="sector-left-up" class="sphere-sector">
+ <div class="left-panel">
+ <div class="desktop-only" style="color: #94a3b8; margin-bottom: 10px; font-weight: bold; letter-spacing: 0.5px;">『AETHELRED』LEDGER INPUT (BOUNDARY)</div>
+
+ <div class="mobile-sector-header mobile-only">
+ <div class="sector-title">『AETHELRED』LEDGER INPUT (BOUNDARY)</div>
+ <div class="nav-btn-group">
+ <button class="nav-pill" onclick="navigateTo('left')">↓ Metrics</button>
+ <button class="nav-pill close-pill" onclick="navigateTo('left')">✕</button>
+ </div>
+ </div>
+
+ <div class="input-tabs">
+ <button class="input-tab-btn active" onclick="setQuarter(1, this)">Q1</button>
+ <button class="input-tab-btn" onclick="setQuarter(2, this)">Q2</button>
+ <button class="input-tab-btn" onclick="setQuarter(3, this)">Q3</button>
+ <button class="input-tab-btn" onclick="setQuarter(4, this)">Q4</button>
+ </div>
+
+ <div class="month-tabs-container">
+ <div class="month-tabs" id="month-tabs-col">
+ <!-- Populated by JS -->
+ </div>
+
+ <div class="input-form-area scroll-body" id="ledger-input-scroll">
+ <div class="radio-group">
+ <label class="radio-label">
+ <input type="radio" name="entry_type" value="income" checked onchange="toggleCategory()"> Income
+ </label>
+ <label class="radio-label">
+ <input type="radio" name="entry_type" value="expense" onchange="toggleCategory()"> Expense
+ </label>
+ </div>
+
+ <div class="form-group">
+ <label>Amount ($)</label>
+ <input type="number" id="entry_amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+ </div>
+
+ <div class="form-group">
+ <label>Description</label>
+ <input type="text" id="entry_desc" placeholder="e.g. Consulting Fee">
+ </div>
+
+ <div class="form-group" id="category_group" style="opacity: 0.4; pointer-events: none;">
+ <label>CMI Category</label>
+ <select id="entry_category">
+ <option value="Goods">Goods</option>
+ <option value="Other Services">Other Services</option>
+ <option value="Rents">Rents</option>
+ <option value="Utilities">Utilities</option>
+ </select>
+ </div>
+
+ <button class="add-btn" onclick="addEntry()">☷ Record Entry</button>
+
+ <div id="entry_log" style="margin-top: 12px; font-size: 11px; color: #64748b; max-height: 80px; overflow-y: auto;"></div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Desktop Bottom-Left / Mobile LEFT (-1, 0): Ledger Metrics -->
+ <section id="sector-left" class="sphere-sector">
+ <div class="left-panel">
+ <div class="desktop-only" style="color: #94a3b8; margin-bottom: 10px; font-weight: bold; letter-spacing: 0.5px;">『AETHELRED』LEDGER METRICS</div>
+
+ <div class="mobile-sector-header mobile-only">
+ <button class="nav-pill" onclick="navigateTo('left-up')">↑ Entry (Q1–Q4)</button>
+ <div class="sector-title">『AETHELRED』LEDGER METRICS</div>
+ <div class="nav-btn-group">
+ <button class="nav-pill" onclick="navigateTo('center')">→</button>
+ <button class="nav-pill close-pill" onclick="navigateTo('center')">✕</button>
+ </div>
+ </div>
+ <div class="gesture-hint mobile-only">Swipe ↓ to look up for Q1–Q4 Entry &nbsp;•&nbsp; Swipe ▶ for Center</div>
+
+ <div class="metrics-scroll scroll-body" id="ledger-metrics-scroll">
+ <div class="ratio-display">
+ <div class="ratio-header">
+ <span class="ratio-title">☳ INCOME : EXPENSE</span>
+ <span class="ratio-value" id="ratio_text" style="color: #4ade80;">0.00x</span>
+ </div>
+
+ <div class="ratio-bar-container">
+ <div id="bar_inc" class="ratio-bar-inc" style="width: 50%;"></div>
+ <div id="bar_exp" class="ratio-bar-exp" style="width: 50%;"></div>
+ </div>
+
+ <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 16px;">
+ <span style="color: #4ade80;">$<span id="disp_inc">0.00</span></span>
+ <span style="color: #f43f5e;">$<span id="disp_exp">0.00</span></span>
+ </div>
+
+ <div style="border-top: 1px dashed #334155; margin: 8px 0;"></div>
+
+ <div class="ratio-title" style="margin-bottom: 8px;">☴ CMI EVALUATION (<span id="eval_month">JAN</span>)</div>
+
+ <div class="metric-eval" id="cmi_eval_container">
+ <!-- Dynamic Eval Content -->
+ </div>
+ </div>
+ </div>
+
+ <div class="file-btn-group">
+ <button class="file-btn file-btn-load" onclick="loadLedgerFromFile()">☲ Load Ledger</button>
+ <button class="file-btn file-btn-save" onclick="saveLedgerToFile()">☵ Save & Compute</button>
+ </div>
+ </div>
+ </section>
+
+ </div>
+
+ <!-- RIGHT COLUMN (Desktop Right HUD / Mobile Down & Right Sectors) -->
+ <div id="right-column">
+
+ <!-- Desktop Top-Right / Mobile DOWN (0, +1): Systemic Boundary HUD -->
+ <section id="sector-down" class="sphere-sector">
+ <div id="inspector-panel" class="hud-panel">
+ <div class="desktop-only" style="color: #94a3b8; margin-bottom: 6px; font-weight: bold; letter-spacing: 0.5px;">『AETHELRED』SYSTEMIC BOUNDARY HUD</div>
+
+ <div class="mobile-sector-header mobile-only">
+ <div class="sector-title">『AETHELRED』SYSTEMIC BOUNDARY HUD</div>
+ <div class="nav-btn-group">
+ <button class="nav-pill" onclick="navigateTo('center')">↑ Center</button>
+ <button class="nav-pill close-pill" onclick="navigateTo('center')">✕</button>
+ </div>
+ </div>
+ <div class="gesture-hint mobile-only">Swipe ↓ at top or tap ✕ to pan back to center</div>
+
+ <div id="inspector-body" class="scroll-body" style="color: #cbd5e1;">Click any asset or vendor node to inspect its structural coordinates.</div>
+ </div>
+ </section>
+
+ <!-- Desktop Bottom-Right / Mobile RIGHT (+1, 0): PMI Liquidity & CMI Baseline -->
+ <section id="sector-right" class="sphere-sector">
+ <div id="telemetry-panel" class="hud-panel">
+ <div class="mobile-sector-header mobile-only">
+ <button class="nav-pill" onclick="navigateTo('center')">← Center</button>
+ <div class="sector-title">『AETHELRED』SYSTEMIC TELEMETRY</div>
+ <button class="nav-pill close-pill" onclick="navigateTo('center')">✕</button>
+ </div>
+
+ <div class="tab-buttons">
+ <button class="tab-btn active" onclick="switchTab(event, 'tab-pmi')">☱ PMI Liquidity</button>
+ <button class="tab-btn" onclick="switchTab(event, 'tab-cmi')">☶ CMI Baseline</button>
+ </div>
+
+ <div id="tab-pmi" class="tab-content active">
+ 
+<div style="font-family: monospace; font-size: 14px; line-height: 1.5; color: #cbd5e1; margin-bottom: 10px;">
+ <div style="display: flex; justify-content: space-between;"><span>Fund Deployed:</span><b style="color: #f8fafc;">$16.00 USD</b></div>
+ <div style="display: flex; justify-content: space-between;"><span>Holdings / Boundary:</span><b>4 / 6</b></div>
+ <div style="display: flex; justify-content: space-between;"><span>Evaluated Scenarios:</span><b>100</b></div>
+ <div style="border-top: 1px dashed #334155; margin: 4px 0;"></div>
+ <div style="color: #94a3b8; font-weight: bold; margin-bottom: 2px;">SYSTEMIC CAPITAL EXPOSURE</div>
+ <div style="display: flex; justify-content: space-between;"><span>Baseline Absorption:</span><span>$0.2156 USD (1.35%)</span></div>
+ <div style="display: flex; justify-content: space-between;"><span>95% Structural VaR:</span><span style="color: #f59e0b;">$0.4080 USD (2.55%)</span></div>
+ <div style="display: flex; justify-content: space-between;"><span>Max Saturation:</span><span style="color: #f43f5e;">$0.4294 USD (2.68%)</span></div>
+ </div>
+
+ <div style="color: #94a3b8; font-weight: bold; font-size: 14px; margin-bottom: 4px;">ASSET FRAGILITY BREAKDOWN</div>
+ <div class="table-wrap">
+ <table>
+ <tr><th>Asset</th><th>Invested</th><th>Triage</th><th>Kinetic</th><th>95% Impact</th></tr>
+ <tr><td><b>[PLTR]</b></td><td>$ 5.00</td><td> 0.1/10</td><td> 2.64</td><td>$0.3466 ( 6.93%)</td></tr><tr><td><b>[ADBE]</b></td><td>$ 7.50</td><td> 0.1/10</td><td> 5.52</td><td>$0.0614 ( 0.82%)</td></tr><tr><td><b>[AAPL]</b></td><td>$ 2.50</td><td> 0.1/10</td><td> 2.59</td><td>$0.0000 ( 0.00%)</td></tr><tr><td><b>[MSFT]</b></td><td>$ 1.00</td><td> 0.1/10</td><td> 3.83</td><td>$0.0000 ( 0.00%)</td></tr>
+ </table>
+ </div>
+
+ <div style="color: #94a3b8; font-weight: bold; font-size: 14px; margin-top: 10px; margin-bottom: 4px;">TOP EXTERNAL RISK CONDUITS</div>
+ <div class="table-wrap">
+ <table>
+ <tr><th>Vendor</th><th>Mass</th><th>Dominant</th><th>Coupled</th></tr>
+ <tr><td>• AWS</td><td>229.0</td><td>P3_Structural</td><td>PLTR</td></tr><tr><td>• Amazon Web Services</td><td>229.0</td><td>P3_Structural</td><td>PLTR</td></tr><tr><td>• AIP</td><td>101.2</td><td>P3_Structural</td><td>PLTR</td></tr><tr><td>• Foundry</td><td>101.2</td><td>P3_Structural</td><td>PLTR</td></tr><tr><td>• Fujitsu Limited</td><td>101.2</td><td>P3_Structural</td><td>PLTR</td></tr>
+ </table>
+ </div>
+ 
+</div>
+
+ <div id="tab-cmi" class="tab-content">
+ 
+<div style="font-family: monospace; font-size: 14px; line-height: 1.5; color: #cbd5e1; margin-bottom: 10px;">
+ <div style="display: flex; justify-content: space-between;"><span>GROSS LIQUIDITY:</span><b style="color: #f8fafc;">$10,000,100,001.69</b></div>
+ <div style="display: flex; justify-content: space-between;"><span>TAX LIABILITY (CMI-0):</span><b style="color: #f43f5e;">$4,599,983,957.74</b></div>
+ <div style="border-top: 1px dashed #334155; margin: 4px 0;"></div>
+ <div style="color: #94a3b8; font-weight: bold; margin-bottom: 2px;">TAX REPORT (SovereignTax2026)</div>
+ <div style="padding-left: 6px; color: #94a3b8; font-size: 13.5px;">
+ <div>gross_income: <span style='color:#cbd5e1;'>$10,000,100,001.69</span></div><div>ordinary_base_tax: <span style='color:#cbd5e1;'>$3,699,992,957.25</span></div><div>preferential_base_tax: <span style='color:#cbd5e1;'>$0.34</span></div><div>fail_closed_surtax: <span style='color:#cbd5e1;'>$899,991,000.15</span></div><div>total_tax_reserve: <span style='color:#cbd5e1;'>$4,599,983,957.74</span></div><div>effective_withholding_rate: <span style='color:#cbd5e1;'>46%</span></div>
+ </div>
+ <div style="border-top: 1px dashed #334155; margin: 4px 0;"></div>
+ 
+<div style="display: flex; justify-content: space-between;"><span>NET OPERATING CAPITAL:</span><b style="color: #38bdf8;">$5,400,116,043.95</b></div>
+ <div>STATUS: <span style="color: #4ade80; font-weight: bold;">SOLVENT.</span></div>
+ 
+</div>
+
+ <div style="color: #94a3b8; font-weight: bold; font-size: 14px; margin-bottom: 4px;">CMI LIVING ALLOCATIONS</div>
+ <div class="table-wrap">
+ <table>
+ <tr><th>Envelope</th><th>Min</th><th>Med</th><th>Max</th></tr>
+ <tr><td>Goods</td><td>$628,219,905.61</td><td>$942,329,858.42</td><td>$1,256,439,811.22</td></tr><tr><td>Other Services</td><td>$647,629,575.38</td><td>$971,444,363.07</td><td>$1,295,259,150.76</td></tr><tr><td>Rents</td><td>$823,341,536.33</td><td>$1,235,012,304.50</td><td>$1,646,683,072.67</td></tr><tr><td>Utilities</td><td>$600,867,004.65</td><td>$901,300,506.98</td><td>$1,201,734,009.31</td></tr>
+ </table>
+ </div>
+ 
+<div style="font-family: monospace; font-size: 14px; line-height: 1.4; color: #94a3b8; margin-top: 10px; border-top: 1px solid #334155; padding-top: 6px;">
+ <div style="font-weight: bold; color: #cbd5e1; margin-bottom: 4px;">SOVEREIGN REINVESTMENT / PMI INJECTIONS</div>
+ <div>-&gt; Target PMI Injection (Min CMI): <span style="color: #38bdf8;">$2,700,058,021.98</span></div>
+ <div>-&gt; Median PMI Injection (Med CMI): <span style="color: #38bdf8;">$1,350,029,010.99</span></div>
+ <div>-&gt; Zero PMI Injection (Max CMI): <span style="color: #38bdf8;">$0.00</span></div>
+ <div style="margin-top: 4px; font-size: 13px; color: #64748b;">Discretionary Capital Scaled across CMI Brackets.</div>
+ </div>
+ 
+
+</div>
+ </div>
+ </section>
+
+ </div>
+
+ </div>
+ </div>
+
+ <script>
+ // --- Dismissible Demo Banner Controller ---
+ function dismissDemoBanner() {
+ document.body.classList.add('banner-dismissed');
+ }
+
+ // --- Dual-Mode Media Query Synchronization (Desktop vs Mobile Sphere) ---
+ const MOBILE_MEDIA_QUERY = '(max-width: 768px), (max-height: 520px) and (pointer: coarse)';
+ const mobileMql = window.matchMedia(MOBILE_MEDIA_QUERY);
+
+ function isMobileMode() {
+ return mobileMql.matches;
+ }
+
+ // Build tucked-away holdings selector (recenters/zooms without opening HUD or adding persistent badges)
+ function focusHolding(ticker) {
+ const node = (graphData.nodes || []).find(n => n.id === ticker || n.ticker === ticker);
+ if (!node) return;
+
+ const distance = 200;
+ const norm = Math.hypot(node.x || 0, node.y || 0, node.z || 0) || 1;
+ const distRatio = 1 + distance / norm;
+ Graph.cameraPosition(
+ { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
+ node,
+ isMobileMode() ? 1000 : 1200
+ );
+ toggleHoldingsDrawer(false);
+ }
+
+ function toggleHoldingsDrawer(forceState) {
+ const listEl = document.getElementById('holdings-drawer-list');
+ if (!listEl) return;
+ const shouldOpen = typeof forceState === 'boolean' ? forceState : listEl.style.display === 'none';
+ if (shouldOpen && !listEl.dataset.populated) {
+ const holdings = (graphData.nodes || []).filter(n => n.type === 'portfolio_asset');
+ listEl.innerHTML = holdings.map(h =>
+ `<button type="button" onclick="focusHolding('${h.ticker}')" style="background:#1e293b; border:1px solid #334155; color:${h.color}; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">${h.ticker} ($${Number(h.capital).toFixed(2)})</button>`
+ ).join('');
+ listEl.dataset.populated = 'true';
+ }
+ listEl.style.display = shouldOpen ? 'flex' : 'none';
+ }
+
+ // --- Mobile Spatial View State Machine ("Inside a Sphere") ---
+ const VIEW_COORDS = {
+ 'center': { col: 0, row: 0 },
+ 'down': { col: 0, row: 1 },
+ 'right': { col: 1, row: 0 },
+ 'left': { col: -1, row: 0 },
+ 'left-up': { col: -1, row: -1 }
+ };
+
+ const ALLOWED_TRANSITIONS = {
+ 'center': ['left', 'right', 'down'],
+ 'down': ['center'],
+ 'right': ['center'],
+ 'left': ['center', 'left-up'],
+ 'left-up': ['left']
+ };
+
+ const INVERT_HORIZONTAL_SWIPE = true;
+
+ let currentView = 'center';
+ let hasInspectedNode = false;
+ const stageEl = document.getElementById('sphere-stage');
+
+ function navigateTo(targetView) {
+ if (!isMobileMode()) return;
+ if (targetView === currentView) return;
+ const allowed = ALLOWED_TRANSITIONS[currentView] || [];
+ if (!allowed.includes(targetView)) return;
+
+ if (document.activeElement && typeof document.activeElement.blur === 'function') {
+ document.activeElement.blur();
+ }
+
+ currentView = targetView;
+ const { col, row } = VIEW_COORDS[targetView];
+ stageEl.style.transform = `translate3d(${-col * 100}%, ${-row * 100}%, 0)`;
+ }
+
+ function handleModeChange() {
+ currentView = 'center';
+ stageEl.style.transform = '';
+ if (typeof Graph !== 'undefined' && Graph) {
+ Graph.width(window.innerWidth).height(window.innerHeight);
+ }
+ }
+
+ if (typeof mobileMql.addEventListener === 'function') {
+ mobileMql.addEventListener('change', handleModeChange);
+ } else if (typeof mobileMql.addListener === 'function') {
+ mobileMql.addListener(handleModeChange);
+ }
+
+ // --- Right Column Tabs ---
+ function switchTab(evt, tabId) {
+ var i, tabcontent, tablinks;
+ tabcontent = document.getElementsByClassName("tab-content");
+ for (i = 0; i < tabcontent.length; i++) {
+ tabcontent[i].className = tabcontent[i].className.replace(" active", "");
+ }
+ tablinks = document.getElementsByClassName("tab-btn");
+ for (i = 0; i < tablinks.length; i++) {
+ tablinks[i].className = tablinks[i].className.replace(" active", "");
+ }
+ document.getElementById(tabId).className += " active";
+ evt.currentTarget.className += " active";
+ }
+
+ // --- Desktop Drawer Toggle ---
+ function toggleDrawer() {
+ const drawer = document.getElementById('left-column');
+ const btn = document.getElementById('drawer-toggle');
+ if (drawer.classList.contains('collapsed')) {
+ drawer.classList.remove('collapsed');
+ btn.innerText = '✕ Close Ledger';
+ btn.style.left = '450px';
+ } else {
+ drawer.classList.add('collapsed');
+ btn.innerText = '☰ Open Ledger';
+ btn.style.left = '16px';
+ }
+ }
+
+ // --- Boundary Region Bridge (Compile-Time to Runtime) ---
+ const COMPILED_NET_LIQUIDITY = 5400116043.950001;
+ const BASELINE_MONTHLY_INCOME = COMPILED_NET_LIQUIDITY / 12;
+
+ // Fallbacks if allocations are missing
+ const cmiAllocations = {"Taxes": {"min": 4599983957.74, "median": 4599983957.74, "max": 4599983957.74}, "goods": {"min": 628219905.61, "median": 942329858.42, "max": 1256439811.22}, "other_services": {"min": 647629575.38, "median": 971444363.07, "max": 1295259150.76}, "rents": {"min": 823341536.33, "median": 1235012304.5, "max": 1646683072.67}, "utilities": {"min": 600867004.65, "median": 901300506.98, "max": 1201734009.31}};
+ let minThresh = 0, medThresh = 0, maxThresh = 0;
+ for (const [cat, bounds] of Object.entries(cmiAllocations)) {
+ if (cat !== "Taxes") {
+ minThresh += (bounds.min || 0);
+ medThresh += (bounds.median || 0);
+ maxThresh += (bounds.max || 0);
+ }
+ }
+
+ const CMI_THRESHOLDS = {
+ min: minThresh || 90000,
+ med: medThresh || 135000,
+ max: maxThresh || 180000
+ };
+
+ const quarters = { 1: ['Jan', 'Feb', 'Mar'], 2: ['Apr', 'May', 'Jun'], 3: ['Jul', 'Aug', 'Sep'], 4: ['Oct', 'Nov', 'Dec'] };
+ let currentQ = 1;
+ let currentMonth = 'Jan';
+ let ledgerData = {};
+
+ // --- File System Actions (Desktop Picker + Mobile Input/Download Fallback) ---
+ function handleMobileFileImport(event) {
+ const file = event.target.files && event.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = function(e) {
+ try {
+ ledgerData = JSON.parse(e.target.result);
+ localStorage.setItem('aethelred_ledger_FY26', JSON.stringify(ledgerData));
+ refreshUI();
+ } catch (err) {
+ console.error("Invalid ledger JSON:", err);
+ }
+ };
+ reader.readAsText(file);
+ event.target.value = '';
+ }
+
+ async function loadLedgerFromFile() {
+ if (window.showOpenFilePicker && !isMobileMode()) {
+ try {
+ const [fileHandle] = await window.showOpenFilePicker({
+ types: [{ description: 'JSON Ledger', accept: {'application/json': ['.json']} }],
+ multiple: false
+ });
+ const file = await fileHandle.getFile();
+ const contents = await file.text();
+ ledgerData = JSON.parse(contents);
+
+ localStorage.setItem('aethelred_ledger_FY26', JSON.stringify(ledgerData));
+ console.log("Ledger loaded from external file.");
+
+ refreshUI();
+ } catch (e) {
+ console.warn("Load file cancelled or failed.", e);
+ }
+ } else {
+ document.getElementById('mobile-ledger-file-input').click();
+ }
+ }
+
+ async function saveLedgerToFile() {
+ const payload = JSON.stringify(ledgerData, null, 2);
+ if (window.showSaveFilePicker && !isMobileMode()) {
+ try {
+ const fileHandle = await window.showSaveFilePicker({
+ suggestedName: 'aethelred_ledger_data_FY26.json',
+ types: [{ description: 'JSON Ledger Files', accept: {'application/json': ['.json']} }]
+ });
+
+ const writable = await fileHandle.createWritable();
+ await writable.write(payload);
+ await writable.close();
+
+ console.log("Ledger manually saved to file. Recomputing metrics...");
+ refreshUI();
+ } catch (e) {
+ console.error("Save to file cancelled or failed:", e);
+ }
+ } else {
+ const blob = new Blob([payload], { type: 'application/json' });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = 'aethelred_ledger_data_FY26.json';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+ refreshUI();
+ }
+ }
+
+ function initLedger() {
+ const cached = localStorage.getItem('aethelred_ledger_FY26');
+ if (cached) {
+ ledgerData = JSON.parse(cached);
+ } else {
+ for (let q in quarters) {
+ quarters[q].forEach(m => {
+ ledgerData[m] = {
+ inc: BASELINE_MONTHLY_INCOME,
+ exp: 0,
+ entries: [{ type: 'income', amt: BASELINE_MONTHLY_INCOME, desc: 'CMI Baseline (Lower Approx)', cat: null }]
+ };
+ });
+ }
+ localStorage.setItem('aethelred_ledger_FY26', JSON.stringify(ledgerData));
+ }
+ refreshUI();
+ }
+
+ // --- Core Actions ---
+ function setQuarter(q, btn) {
+ document.querySelectorAll('.input-tab-btn').forEach(b => b.classList.remove('active'));
+ if (btn) btn.classList.add('active');
+ currentQ = q;
+
+ const mCol = document.getElementById('month-tabs-col');
+ mCol.innerHTML = '';
+ quarters[q].forEach((m, idx) => {
+ const mBtn = document.createElement('button');
+ mBtn.className = `month-btn ${idx === 0 ? 'active' : ''}`;
+ mBtn.innerText = m.toUpperCase();
+ mBtn.onclick = function() { setMonth(m, this); };
+ mCol.appendChild(mBtn);
+ });
+
+ setMonth(quarters[q][0], mCol.firstChild);
+ }
+
+ function setMonth(m, btn) {
+ document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+ if (btn) btn.classList.add('active');
+ currentMonth = m;
+ document.getElementById('eval_month').innerText = m.toUpperCase();
+ updateMetricsDisplay();
+ updateLog();
+ }
+
+ function toggleCategory() {
+ const isExp = document.querySelector('input[name="entry_type"]:checked').value === 'expense';
+ const grp = document.getElementById('category_group');
+ if (isExp) {
+ grp.style.opacity = '1';
+ grp.style.pointerEvents = 'auto';
+ } else {
+ grp.style.opacity = '0.4';
+ grp.style.pointerEvents = 'none';
+ }
+ }
+
+ function addEntry() {
+ const amtInput = document.getElementById('entry_amount');
+ const amt = parseFloat(amtInput.value);
+ if (isNaN(amt) || amt <= 0) return;
+
+ const type = document.querySelector('input[name="entry_type"]:checked').value;
+ const desc = document.getElementById('entry_desc').value || (type === 'income' ? 'Income' : 'Expense');
+ const cat = type === 'expense' ? document.getElementById('entry_category').value : null;
+
+ ledgerData[currentMonth].entries.unshift({ type, amt, desc, cat });
+ if (type === 'income') ledgerData[currentMonth].inc += amt;
+ else ledgerData[currentMonth].exp += amt;
+
+ amtInput.value = '';
+ document.getElementById('entry_desc').value = '';
+
+ localStorage.setItem('aethelred_ledger_FY26', JSON.stringify(ledgerData));
+
+ refreshUI();
+ }
+
+ function updateLog() {
+ const logDiv = document.getElementById('entry_log');
+ logDiv.innerHTML = '';
+ const entries = ledgerData[currentMonth].entries.slice(0, 5);
+ entries.forEach(e => {
+ const color = e.type === 'income' ? '#4ade80' : '#f43f5e';
+ const sign = e.type === 'income' ? '+' : '-';
+ logDiv.innerHTML += `<div style="display:flex; justify-content:space-between; padding:2px 0;">
+ <span>${e.desc} ${e.cat ? '(' + e.cat + ')' : ''}</span>
+ <span style="color:${color};">${sign}$${e.amt.toFixed(2)}</span>
+ </div>`;
+ });
+ }
+
+ function updateMetricsDisplay() {
+ let inc = 0;
+ let exp = 0;
+ for (const m in ledgerData) {
+ inc += ledgerData[m].inc || 0;
+ exp += ledgerData[m].exp || 0;
+ }
+
+ document.getElementById('disp_inc').innerText = inc.toLocaleString(undefined, { minimumFractionDigits: 2 });
+ document.getElementById('disp_exp').innerText = exp.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+ const total = inc + exp;
+ let incPct = 50, expPct = 50;
+ if (total > 0) {
+ incPct = (inc / total) * 100;
+ expPct = (exp / total) * 100;
+ }
+
+ document.getElementById('bar_inc').style.width = incPct + '%';
+ document.getElementById('bar_exp').style.width = expPct + '%';
+
+ let ratio = inc / (exp || 1);
+ let ratioText = ratio.toFixed(2) + 'x';
+ let rColor = '#4ade80';
+ if (inc === 0 && exp > 0) { ratioText = '0.00x'; rColor = '#f43f5e'; }
+ if (inc > 0 && exp === 0) { ratioText = 'INF'; rColor = '#4ade80'; }
+ if (ratio < 1 && inc > 0 && exp > 0) { rColor = '#f59e0b'; }
+
+ const rTextEl = document.getElementById('ratio_text');
+ rTextEl.innerText = ratioText;
+ rTextEl.style.color = rColor;
+
+ const evalContainer = document.getElementById('cmi_eval_container');
+ const annualExpRunRate = exp * 12;
+
+ let statusHtml = '';
+ let targetValue = 0;
+ let targetLabel = '';
+
+ if (annualExpRunRate <= CMI_THRESHOLDS.min) {
+ statusHtml = `<span style="color: #38bdf8; display: flex; align-items: center;">
+ <span class="pulse-indicator pulse-safe"></span> Under Minimum
+ </span>`;
+ targetLabel = "Target (Min):";
+ targetValue = CMI_THRESHOLDS.min;
+ } else if (annualExpRunRate <= CMI_THRESHOLDS.med) {
+ statusHtml = `<span style="color: #f59e0b; display: flex; align-items: center;">
+ <span class="pulse-indicator pulse-warning"></span> Approaching Median
+ </span>`;
+ targetLabel = "Target (Med):";
+ targetValue = CMI_THRESHOLDS.med;
+ } else if (annualExpRunRate <= CMI_THRESHOLDS.max) {
+ statusHtml = `<span style="color: #f43f5e; display: flex; align-items: center;">
+ <span class="pulse-indicator pulse-danger"></span> Approaching Max
+ </span>`;
+ targetLabel = "Target (Max):";
+ targetValue = CMI_THRESHOLDS.max;
+ } else {
+ statusHtml = `<span style="color: #f43f5e; display: flex; align-items: center; font-weight:bold;">
+ <span class="pulse-indicator pulse-danger"></span> EXCEEDING CMI MAX
+ </span>`;
+ targetLabel = "Limit (Max):";
+ targetValue = CMI_THRESHOLDS.max;
+ }
+
+ evalContainer.innerHTML = `
+ <div class="metric-row">
+ <span class="metric-label">Status (Annualized):</span>
+ ${statusHtml}
+ </div>
+ <div class="metric-row">
+ <span class="metric-label">Annual Run Rate:</span>
+ <span class="metric-target">$${annualExpRunRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+ </div>
+ <div class="metric-row">
+ <span class="metric-label">${targetLabel}</span>
+ <span class="metric-target">$${targetValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+ </div>
+ `;
+ }
+
+ function refreshUI() {
+ let activeTabBtn = document.querySelector('.input-tab-btn.active');
+ if (!activeTabBtn) activeTabBtn = document.querySelectorAll('.input-tab-btn')[0];
+ setQuarter(currentQ, activeTabBtn);
+ }
+
+ // --- WebGL Graph Init & Dual-Mode Node Inspection ---
+ const graphData = {"nodes": [{"id": "AAPL", "name": "Apple Inc.", "ticker": "AAPL", "type": "portfolio_asset", "val": 13.28, "color": "#f59e0b", "capital": 2.5, "fund_share_pct": 15.62, "sle": 301.38123246586235, "sector": "Information Technology", "x": 19.71, "y": 31.716, "z": 32.346, "kinetic_w": 2.59, "planes": {"P1_Operational": 1.3182732119442224, "P2_Tactical": 1.1953150354734345, "P3_Structural": 0.5438879420152543, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 1.7969401564188694}}, {"id": "ADBE", "name": "Adobe Inc.", "ticker": "ADBE", "type": "portfolio_asset", "val": 22.0, "color": "#f59e0b", "capital": 7.5, "fund_share_pct": 46.88, "sle": 0.03445988823799048, "sector": "Information Technology", "x": 84.438, "y": -5.31, "z": 9.36, "kinetic_w": 5.52, "planes": {"P1_Operational": 0.1, "P2_Tactical": 5.379230081007988, "P3_Structural": 0.3899924967189151, "P4_Horizon": 0.7847772005340905, "P5_Execution": 0.6880581329416642, "P6_Uncertainty": 0.5197294588569235}}, {"id": "MSFT", "name": "Microsoft Corporation", "ticker": "MSFT", "type": "portfolio_asset", "val": 6.0, "color": "#f59e0b", "capital": 1.0, "fund_share_pct": 6.25, "sle": 145.96982143785658, "sector": "Information Technology", "x": -16.884, "y": 59.256, "z": 35.01, "kinetic_w": 3.83, "planes": {"P1_Operational": 0.2759944710367337, "P2_Tactical": 0.1, "P3_Structural": 3.1162455883307563, "P4_Horizon": 0.1, "P5_Execution": 1.0376536074265448, "P6_Uncertainty": 1.9446833639241174}}, {"id": "PLTR", "name": "Palantir Technologies Inc.", "ticker": "PLTR", "type": "portfolio_asset", "val": 18.78, "color": "#f59e0b", "capital": 5.0, "fund_share_pct": 31.25, "sle": 0.2918222807622351, "sector": "Information Technology", "x": -6.282, "y": 31.5, "z": 10.098, "kinetic_w": 2.64, "planes": {"P1_Operational": 0.1, "P2_Tactical": 1.146228388119912, "P3_Structural": 1.75026327365874, "P4_Horizon": 0.1, "P5_Execution": 1.4947666774266017, "P6_Uncertainty": 0.5609904125536617}}, {"id": "Adobe Experience Cloud", "name": "Adobe Experience Cloud", "ticker": "Adobe Experience Cloud", "type": "counterparty", "val": 9.93, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -1525.86, "y": -3.51, "z": 11.16, "kinetic_w": 89.56, "total_mass": 90.06, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 0.1, "P4_Horizon": 0.1, "P5_Execution": 89.5606982105894, "P6_Uncertainty": 0.1}}, {"id": "AIP", "name": "AIP", "ticker": "AIP", "type": "counterparty", "val": 10.18, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -6.282, "y": 1845.0359999999998, "z": 11.898, "kinetic_w": 100.75, "total_mass": 101.25, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 100.7523185934161, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 0.1}}, {"id": "AWS", "name": "AWS", "ticker": "AWS", "type": "counterparty", "val": 11.96, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -6.282, "y": 4144.806, "z": 11.898, "kinetic_w": 228.52, "total_mass": 229.02, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 228.51734841337432, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 0.1}}, {"id": "Amazon Web Services", "name": "Amazon Web Services", "ticker": "Amazon Web Services", "type": "counterparty", "val": 11.96, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -6.282, "y": 4144.806, "z": 11.898, "kinetic_w": 228.52, "total_mass": 229.02, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 228.51734841337432, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 0.1}}, {"id": "Foundry", "name": "Foundry", "ticker": "Foundry", "type": "counterparty", "val": 10.18, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -6.282, "y": 1845.0359999999998, "z": 11.898, "kinetic_w": 100.75, "total_mass": 101.25, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 100.7523185934161, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 0.1}}, {"id": "Fujitsu Limited", "name": "Fujitsu Limited", "ticker": "Fujitsu Limited", "type": "counterparty", "val": 10.18, "color": "#f43f5e", "capital": 0.0, "fund_share_pct": 0.0, "sle": 0.0, "sector": "External Dependency", "x": -6.282, "y": 1845.0359999999998, "z": 11.898, "kinetic_w": 100.75, "total_mass": 101.25, "planes": {"P1_Operational": 0.1, "P2_Tactical": 0.1, "P3_Structural": 100.7523185934161, "P4_Horizon": 0.1, "P5_Execution": 0.1, "P6_Uncertainty": 0.1}}], "links": [{"source": "ADBE", "target": "Adobe Experience Cloud", "weight": 90.06, "dominant_plane": "P5_Execution"}, {"source": "PLTR", "target": "AIP", "weight": 101.25, "dominant_plane": "P3_Structural"}, {"source": "PLTR", "target": "AWS", "weight": 229.02, "dominant_plane": "P3_Structural"}, {"source": "PLTR", "target": "Amazon Web Services", "weight": 229.02, "dominant_plane": "P3_Structural"}, {"source": "PLTR", "target": "Foundry", "weight": 101.25, "dominant_plane": "P3_Structural"}, {"source": "PLTR", "target": "Fujitsu Limited", "weight": 101.25, "dominant_plane": "P3_Structural"}, {"source": "PLTR", "target": "MSFT", "weight": 229.02, "dominant_plane": "P3_Structural"}]};
+ const elem = document.getElementById('3d-graph');
+ let lastInspectTs = 0;
+
+ function inspectNode(node) {
+ if (!node) return;
+ const now = Date.now();
+ if (now - lastInspectTs < 180) return;
+ lastInspectTs = now;
+ hasInspectedNode = true;
+
+ const distance = 200;
+ const norm = Math.hypot(node.x || 0, node.y || 0, node.z || 0) || 1;
+ const distRatio = 1 + distance / norm;
+ Graph.cameraPosition(
+ { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
+ node,
+ isMobileMode() ? 1200 : 1500
+ );
+
+ let planesHtml = Object.entries(node.planes || {})
+ .map(([k, v]) => `<div style="display:flex; justify-content:space-between; margin-bottom: 2px;"><span>${k}:</span><span style="color:#38bdf8; font-weight:bold;">${Number(v).toFixed(2)}</span></div>`)
+ .join('');
+
+ document.getElementById('inspector-body').innerHTML = `
+ <div style="font-size: 14px; font-weight: bold; color: ${node.color}; margin-bottom: 8px;">${node.name}</div>
+ <div>Type: <b>${node.type === 'portfolio_asset' ? 'Portfolio Holding' : 'External Dependency'}</b></div>
+ ${node.type === 'portfolio_asset'
+ ? `<div>Capital Basis: <b>$${node.capital.toLocaleString()} (${node.fund_share_pct}%)</b></div>
+ <div>Sovereign SLE: <b>${node.sle.toFixed(2)}</b></div>`
+ : `<div>Kinetic Mass: <b>${node.total_mass}</b></div>`}
+ <div>Kinetic Magnitude (w): <b>${node.kinetic_w}</b></div>
+ <div style="margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; font-weight: bold; color: #cbd5e1;">Strategic Planes:</div>
+ ${planesHtml || '<div style="color: #64748b;">No direct plane metrics</div>'}
+ `;
+
+ const topHud = document.getElementById('center-top-hud');
+ topHud.style.cursor = 'pointer';
+ topHud.innerHTML = `HUD ↓ <b style="color:${node.color}">${node.ticker || node.name}</b> &nbsp;•&nbsp; Tap node to update`;
+
+ if (isMobileMode()) {
+ navigateTo('down');
+ }
+ }
+
+ const Graph = ForceGraph3D()(elem)
+ .graphData(graphData)
+ .nodeLabel(n => `${n.name} [${n.type === 'portfolio_asset' ? (n.fund_share_pct + '% of Fund') : 'Dependency'}]`)
+ .nodeVal('val')
+ .nodeColor('color')
+ .nodeOpacity(0.92)
+ .linkWidth(l => Math.min(Math.max(Math.log1p(l.weight) * 0.8, 0.6), 4.5))
+ .linkColor(() => '#334155')
+ .linkDirectionalParticles(2)
+ .linkDirectionalParticleWidth(1.6)
+ .linkDirectionalParticleSpeed(d => Math.min(0.015, Math.max(0.002, d.weight * 0.0002)))
+ .onNodeClick(node => inspectNode(node));
+
+ Graph.d3Force('charge').strength(-140);
+ Graph.d3Force('link').distance(l => 35 + Math.min(60, l.weight * 0.4));
+ // Disable dragging individual 3D nodes so drag/hold always moves the camera
+ Graph.enableNodeDrag(false);
+
+ window.addEventListener('resize', () => {
+ Graph.width(window.innerWidth).height(window.innerHeight);
+ });
+
+ // Tweak these two numbers to dial in your exact starting / overview zoom!
+ // Smaller padding (or negative padding like -20) = closer zoom.
+ const DESKTOP_FIT_PADDING = 15;
+ const MOBILE_FIT_PADDING = -15;
+
+ function resetCameraOverview(duration = 800) {
+ const pad = isMobileMode() ? MOBILE_FIT_PADDING : DESKTOP_FIT_PADDING;
+ Graph.zoomToFit(duration, pad);
+ }
+
+ // Let force layout pull outlier vendors in slightly before initial fit
+ setTimeout(() => {
+ resetCameraOverview(600);
+ }, 950);
+
+ // --- Mobile-Only Touch Gesture & 3D Node Tap Controller ---
+ (function initSphereGestures() {
+ let startX = 0, startY = 0, startTime = 0;
+ let prevX = 0, prevTime = 0, releaseVelX = 0;
+ let multiTouch = false;
+ let startTarget = null;
+
+ function getScrollContainer(el) {
+ while (el && el !== document.body) {
+ if (el.classList && (el.classList.contains('scroll-body') || el.classList.contains('tab-content') || el.classList.contains('table-wrap'))) {
+ return el;
+ }
+ el = el.parentElement;
+ }
+ return null;
+ }
+
+ function isFormControl(el) {
+ if (!el) return false;
+ const tag = el.tagName;
+ return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'LABEL';
+ }
+
+ window.addEventListener('touchstart', (e) => {
+ if (!isMobileMode()) return;
+ if (e.touches.length > 1) {
+ multiTouch = true;
+ return;
+ }
+ multiTouch = false;
+ startX = prevX = e.touches[0].clientX;
+ startY = e.touches[0].clientY;
+ startTime = prevTime = Date.now();
+ releaseVelX = 0;
+ startTarget = e.target;
+ }, { capture: true, passive: true });
+
+ window.addEventListener('touchmove', (e) => {
+ if (!isMobileMode()) return;
+ if (e.touches.length > 1) {
+ multiTouch = true;
+ return;
+ }
+ const now = Date.now();
+ const dtMove = now - prevTime;
+ if (dtMove > 8) {
+ const curX = e.touches[0].clientX;
+ releaseVelX = Math.abs(curX - prevX) / dtMove;
+ prevX = curX;
+ prevTime = now;
+ }
+ }, { capture: true, passive: true });
+
+ window.addEventListener('touchend', (e) => {
+ if (!isMobileMode()) return;
+ if (multiTouch || !e.changedTouches || e.changedTouches.length === 0) return;
+
+ const endX = e.changedTouches[0].clientX;
+ const endY = e.changedTouches[0].clientY;
+ const dx = endX - startX;
+ const dy = endY - startY;
+ const absX = Math.abs(dx);
+ const absY = Math.abs(dy);
+ const dt = Math.max(1, Date.now() - startTime);
+
+ // 1. Mobile 3D Node Tap Fallback on Center View
+ if (currentView === 'center' && absX < 14 && absY < 14 && dt < 360 && !isFormControl(startTarget)) {
+ let bestNode = null;
+ let bestDist = 38;
+ (graphData.nodes || []).forEach(n => {
+ if (typeof n.x !== 'number') return;
+ const coords = Graph.graph2ScreenCoords(n.x, n.y, n.z);
+ if (!coords) return;
+ const d = Math.hypot(coords.x - endX, coords.y - endY);
+ if (d < bestDist) {
+ bestDist = d;
+ bestNode = n;
+ }
+ });
+ if (bestNode) {
+ inspectNode(bestNode);
+ return;
+ }
+ }
+
+ if (isFormControl(startTarget) && startTarget.tagName !== 'BUTTON') return;
+
+ const effDx = INVERT_HORIZONTAL_SWIPE ? -dx : dx;
+ const scrollBox = getScrollContainer(startTarget);
+
+ // 2. Center View: Edge swipe OR active horizontal flick pans Left/Right (paused drag orbits 3D sphere)
+ if (currentView === 'center') {
+ const fromEdge = startX < 48 || startX > (window.innerWidth - 48);
+ const avgVelX = absX / dt;
+ const isHorizontalFlick = dt < 420 && absX > 68 && absX > absY * 1.9 && (releaseVelX > 0.25 || avgVelX > 0.35);
+ const isEdgeSwipe = fromEdge && absX > 42 && absX > absY * 1.3;
+
+ if (isEdgeSwipe || isHorizontalFlick) {
+ if (effDx < 0) navigateTo('left');
+ else navigateTo('right');
+ }
+ return;
+ }
+
+ // 3. Right View (PMI / CMI): Swipe Left returns to Center
+ if (currentView === 'right') {
+ if (absX > 55 && absX > absY * 1.6 && effDx < 0) {
+ navigateTo('center');
+ }
+ return;
+ }
+
+ // 4. Left View (Ledger Metrics): Swipe Right -> Center; Swipe Down ("look up") -> Left-Up (Entry)
+ if (currentView === 'left') {
+ if (absX > 55 && absX > absY * 1.5 && effDx > 0) {
+ navigateTo('center');
+ return;
+ }
+ const atTop = !scrollBox || scrollBox.scrollTop <= 2;
+ if (atTop && dy > 55 && absY > absX * 1.4) {
+ navigateTo('left-up');
+ return;
+ }
+ }
+
+ // 5. Left-Up View (Ledger Input): Swipe Up (when at bottom/non-scrolling) -> back to Ledger Metrics
+ if (currentView === 'left-up') {
+ const atBottom = !scrollBox || (scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 4);
+ if (atBottom && dy < -60 && absY > absX * 1.5) {
+ navigateTo('left');
+ return;
+ }
+ }
+
+ // 6. Down View (Systemic Boundary HUD): Swipe Down at scroll top ("look up") -> back to Center
+ if (currentView === 'down') {
+ const atTop = !scrollBox || scrollBox.scrollTop <= 2;
+ if (atTop && dy > 60 && absY > absX * 1.5) {
+ navigateTo('center');
+ return;
+ }
+ }
+ }, { capture: true, passive: true });
+ })();
+
+ // Boot Ledger
+ initLedger();
+ toggleCategory();
+ </script>
+</body>
+</html>
